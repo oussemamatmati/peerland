@@ -2,6 +2,8 @@ package esprit.peerlearn.tutoring_service.service;
 
 import esprit.peerlearn.tutoring_service.dto.HelpRequestDto;
 import esprit.peerlearn.tutoring_service.dto.AcceptDto;
+import esprit.peerlearn.tutoring_service.client.ProfileClient;
+import esprit.peerlearn.tutoring_service.client.TutorDto;
 import esprit.peerlearn.tutoring_service.entity.HelpRequest;
 import esprit.peerlearn.tutoring_service.entity.SessionStatus;
 import esprit.peerlearn.tutoring_service.entity.TutoringSession;
@@ -21,6 +23,7 @@ public class TutoringService {
 
     private final HelpRequestRepository requests;
     private final SessionRepository sessions;
+    private final ProfileClient profileClient;
 
     public HelpRequest createRequest(HelpRequestDto dto) {
         HelpRequest request = new HelpRequest();
@@ -33,6 +36,15 @@ public class TutoringService {
 
     public List<TutoringSession> sessionsOf(Long userId) {
         return sessions.findByUser(userId);
+    }
+
+    public List<TutorDto> proposeTutors(Long requestId, String authorization) {
+        HelpRequest request = requests.findById(requestId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND,
+                        "Demande introuvable"
+                ));
+        return profileClient.getTutors(request.getCourseId(), authorization);
     }
 
     @Transactional

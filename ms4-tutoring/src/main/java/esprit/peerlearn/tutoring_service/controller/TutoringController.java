@@ -1,5 +1,6 @@
 package esprit.peerlearn.tutoring_service.controller;
 
+import esprit.peerlearn.tutoring_service.client.TutorDto;
 import esprit.peerlearn.tutoring_service.dto.HelpRequestDto;
 import esprit.peerlearn.tutoring_service.dto.AcceptDto;
 import esprit.peerlearn.tutoring_service.dto.RatingDto;
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PatchMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
@@ -32,6 +34,14 @@ public class TutoringController {
     @PostMapping("/requests")
     public ResponseEntity<HelpRequest> createRequest(@Valid @RequestBody HelpRequestDto dto) {
         return ResponseEntity.status(HttpStatus.CREATED).body(service.createRequest(dto));
+    }
+
+    @GetMapping("/requests/{id}/tutors")
+    public List<TutorDto> proposeTutors(
+            @PathVariable Long id,
+            @RequestHeader(value = "Authorization", required = false) String authorization
+    ) {
+        return service.proposeTutors(id, authorization);
     }
 
     @PostMapping("/requests/{id}/accept")

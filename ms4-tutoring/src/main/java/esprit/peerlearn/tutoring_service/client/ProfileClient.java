@@ -1,0 +1,16 @@
+package esprit.peerlearn.tutoring_service.client;
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import java.util.List;
+
+@FeignClient(name = "profile", fallback = ProfileClientFallback.class)
+public interface ProfileClient {
+
+    @GetMapping("/api/profiles/tutors")
+    List<TutorDto> getTutors(@RequestParam("courseId") Long courseId,
+                             @RequestHeader(value = "Authorization", required = false) String authorization);
+}
