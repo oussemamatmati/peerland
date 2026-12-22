@@ -7,6 +7,9 @@ import esprit.peerlearn.tutoring_service.client.TutorDto;
 import esprit.peerlearn.tutoring_service.entity.HelpRequest;
 import esprit.peerlearn.tutoring_service.entity.SessionStatus;
 import esprit.peerlearn.tutoring_service.entity.TutoringSession;
+import esprit.peerlearn.tutoring_service.messaging.EventPublisher;
+import esprit.peerlearn.tutoring_service.messaging.SessionCompletedEvent;
+import esprit.peerlearn.tutoring_service.messaging.SessionRatedEvent;
 import esprit.peerlearn.tutoring_service.repository.HelpRequestRepository;
 import esprit.peerlearn.tutoring_service.repository.SessionRepository;
 import lombok.RequiredArgsConstructor;
@@ -15,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -24,6 +28,7 @@ public class TutoringService {
     private final HelpRequestRepository requests;
     private final SessionRepository sessions;
     private final ProfileClient profileClient;
+    private final EventPublisher events;
 
     public HelpRequest createRequest(HelpRequestDto dto) {
         HelpRequest request = new HelpRequest();
@@ -107,7 +112,18 @@ public class TutoringService {
         }
 
         session.setStatus(newStatus);
-        return sessions.save(session);
+        TutoringSession saved = sessions.save(session);
+
+        if (newStatus == SessionStatus.DONE) {
+            events.publish("SessionCompleted", new SessionCompletedEvent(
+                    saved.getId(),
+                    saved.getTutorId(),
+                    saved.getHelpRequest().getStudentId(),
+                    saved.getHelpRequest().getCourseId(),
+                    saved.getDurationMin(),
+                    LocalDateTime.now()));
+        }
+        return saved;
     }
 
     @Transactional
@@ -132,6 +148,9 @@ public class TutoringService {
         }
 
         session.setRating(rating);
-        return sessions.save(session);
+        TutoringSession saved = sessions.save(session);
+        events.publish("SessionRated", new SessionRatedEvent(
+                saved.getId(), saved.getTutorId(), rating, LocalDateTime.now()));
+        return saved;
     }
 }
