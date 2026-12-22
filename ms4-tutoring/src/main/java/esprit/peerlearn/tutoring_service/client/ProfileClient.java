@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import java.util.List;
 
-@FeignClient(name = "profile", fallback = ProfileClientFallback.class)
+@FeignClient(name = "profile", url = "${profile.service.url:}", fallback = ProfileClientFallback.class)
 public interface ProfileClient {
 
     @GetMapping("/api/profiles/tutors")
