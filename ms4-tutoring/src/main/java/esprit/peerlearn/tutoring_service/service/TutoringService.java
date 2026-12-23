@@ -20,7 +20,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
-
+import esprit.peerlearn.tutoring_service.config.AuthUser;
+import java.util.Objects;
 @Service
 @RequiredArgsConstructor
 public class TutoringService {
@@ -127,24 +128,23 @@ public class TutoringService {
     }
 
     @Transactional
-    public TutoringSession rate(Long sessionId, int rating) {
+    public TutoringSession rate(Long sessionId, int rating, AuthUser user) {
         TutoringSession session = sessions.findById(sessionId)
                 .orElseThrow(() -> new ResponseStatusException(
-                        HttpStatus.NOT_FOUND,
-                        "Séance introuvable"
-                ));
+                        HttpStatus.NOT_FOUND, "Séance introuvable"));
 
+        if (!"ADMIN".equals(user.role())
+                && !Objects.equals(session.getHelpRequest().getStudentId(), user.accountId())) {
+            throw new ResponseStatusException(
+                    HttpStatus.FORBIDDEN, "Seul l'étudiant de la séance peut la noter");
+        }
         if (session.getStatus() != SessionStatus.DONE) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "On ne peut noter qu'une séance terminée (DONE)"
-            );
+                    HttpStatus.BAD_REQUEST, "On ne peut noter qu'une séance terminée (DONE)");
         }
         if (session.getRating() != null) {
             throw new ResponseStatusException(
-                    HttpStatus.BAD_REQUEST,
-                    "Cette séance a déjà une note"
-            );
+                    HttpStatus.BAD_REQUEST, "Cette séance a déjà une note");
         }
 
         session.setRating(rating);

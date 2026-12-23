@@ -23,7 +23,8 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
-
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import esprit.peerlearn.tutoring_service.config.AuthUser;
 @RestController
 @RequestMapping("/api/tutoring")
 @RequiredArgsConstructor
@@ -67,9 +68,10 @@ public class TutoringController {
 
     @PostMapping("/sessions/{id}/rating")
     public TutoringSession rate(
+            @AuthenticationPrincipal AuthUser user,
             @PathVariable Long id,
             @Valid @RequestBody RatingDto dto
     ) {
-        return service.rate(id, dto.rating());
+        return service.rate(id, dto.rating(), user);
     }
 }
