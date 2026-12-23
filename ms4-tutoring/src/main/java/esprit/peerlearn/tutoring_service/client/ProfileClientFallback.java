@@ -11,4 +11,9 @@ public class ProfileClientFallback implements ProfileClient {
     public List<TutorDto> getTutors(Long courseId, String authorization) {
         return List.of();
     }
+
+    @Override
+    public TutorDto getProfile(Long id, String authorization) {
+        return null;
+    }
 }
