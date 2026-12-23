@@ -33,8 +33,9 @@ public class TutoringController {
     private final TutoringService service;
 
     @PostMapping("/requests")
-    public ResponseEntity<HelpRequest> createRequest(@Valid @RequestBody HelpRequestDto dto) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.createRequest(dto));
+    public ResponseEntity<HelpRequest> createRequest(@Valid @RequestBody HelpRequestDto dto,
+                                                     @AuthenticationPrincipal AuthUser user) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.createRequest(dto, user));
     }
 
     @GetMapping("/requests/{id}/tutors")

@@ -31,9 +31,9 @@ public class TutoringService {
     private final ProfileClient profileClient;
     private final EventPublisher events;
 
-    public HelpRequest createRequest(HelpRequestDto dto) {
+    public HelpRequest createRequest(HelpRequestDto dto, AuthUser user) {
         HelpRequest request = new HelpRequest();
-        request.setStudentId(dto.studentId());
+        request.setStudentId("ADMIN".equals(user.role()) ? dto.studentId() : user.accountId());
         request.setCourseId(dto.courseId());
         request.setTopic(dto.topic());
         request.setStatus("OPEN");
