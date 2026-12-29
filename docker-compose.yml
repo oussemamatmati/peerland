@@ -78,6 +78,25 @@ services:
       eureka-server:
         condition: service_started
 
+  ms3-course-resource:
+    build: ./ms3-course-resource
+    container_name: peerlearn-ms3-course-resource
+    ports:
+      - "8083:8083"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      AUTH_KEYCLOAK_ENABLED: "false"
+      AUTH_JWT_SECRET: peerlearn-dev-secret-key-change-in-production-2026-mt41
+      COURSE_MESSAGING_ENABLED: "true"
+      EUREKA_ENABLED: "true"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
   ms6-analytics:
     build: ./ms6-analytics
     container_name: peerlearn-ms6-analytics
