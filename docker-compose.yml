@@ -1,0 +1,100 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: peerlearn-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: peerlearn-rabbitmq
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    container_name: peerlearn-keycloak
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports:
+      - "8180:8080"
+
+  eureka-server:
+    build: ./eureka-server
+    container_name: peerlearn-eureka
+    ports:
+      - "8761:8761"
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8761/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  api-gateway:
+    build: ./api-gateway
+    container_name: peerlearn-gateway
+    ports:
+      - "8080:8080"
+    environment:
+      EUREKA_URL: http://eureka-server:8761/eureka/
+      AUTH_JWT_SECRET: peerlearn-dev-secret-key-change-in-production-2026-mt41
+      AUTH_KEYCLOAK_ENABLED: "false"
+    depends_on:
+      eureka-server:
+        condition: service_started
+
+  ms1-auth:
+    build: ./ms1-auth
+    container_name: peerlearn-ms1-auth
+    ports:
+      - "8081:8081"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      AUTH_KEYCLOAK_ENABLED: "false"
+      AUTH_SEED_ENABLED: "true"
+      AUTH_JWT_SECRET: peerlearn-dev-secret-key-change-in-production-2026-mt41
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+  ms6-analytics:
+    build: ./ms6-analytics
+    container_name: peerlearn-ms6-analytics
+    ports:
+      - "8086:8086"
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      ANALYTICS_SEED_ENABLED: "true"
+      AUTH_JWT_SECRET: peerlearn-dev-secret-key-change-in-production-2026-mt41
+      AUTH_KEYCLOAK_ENABLED: "false"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      eureka-server:
+        condition: service_started
+
+volumes:
+  mysql_data:

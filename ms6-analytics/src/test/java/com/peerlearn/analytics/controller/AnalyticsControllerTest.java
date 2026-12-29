@@ -142,4 +142,26 @@ class AnalyticsControllerTest {
                         .param("weekStart", "not-a-date"))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void getDashboard_acceptsBearerJwtFromMs1Auth() throws Exception {
+        var dash = new DashboardResponse(10L, 3L, 8L, 75.0, 80.0, 5L, List.of(), List.of());
+        when(analyticsService.getDashboard()).thenReturn(dash);
+
+        String secret = "peerlearn-dev-secret-key-change-in-production-2026-mt41";
+        var encoder = java.util.Base64.getUrlEncoder().withoutPadding();
+        String header = encoder.encodeToString("{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        long exp = java.time.Instant.now().getEpochSecond() + 3600;
+        String payload = encoder.encodeToString(("{\"sub\":\"kc-1\",\"accountId\":2,\"role\":\"TEACHER\",\"exp\":" + exp + "}")
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        String signingInput = header + "." + payload;
+        var mac = javax.crypto.Mac.getInstance("HmacSHA256");
+        mac.init(new javax.crypto.spec.SecretKeySpec(secret.getBytes(java.nio.charset.StandardCharsets.UTF_8), "HmacSHA256"));
+        String sig = encoder.encodeToString(mac.doFinal(signingInput.getBytes(java.nio.charset.StandardCharsets.UTF_8)));
+
+        mockMvc.perform(get("/api/analytics/dashboard")
+                        .header("Authorization", "Bearer " + signingInput + "." + sig))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.totalSessionsCompleted").value(10));
+    }
 }
