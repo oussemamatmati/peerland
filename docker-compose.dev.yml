@@ -1,0 +1,25 @@
+# Infra locale pour developper MS2 seul.
+# Lancer :  docker compose -f docker-compose.dev.yml up -d
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: profiling_db
+    ports: ["3306:3306"]
+    volumes: ["mysql-data:/var/lib/mysql"]
+
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    ports: ["5672:5672", "15672:15672"]   # UI : http://localhost:15672 (guest/guest)
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:25.0
+    command: start-dev
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: admin
+    ports: ["8180:8080"]                  # realm "studygroup" : a creer (voir README)
+
+volumes:
+  mysql-data:

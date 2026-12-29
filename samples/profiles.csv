@@ -1,0 +1,4 @@
+firstname,lastname,email,level,skills,gpa,language
+Sara,Ben Ali,sara.benali@univ.tn,4eme,Java;Spring,15.2,fr
+Omar,Trabelsi,omar.trabelsi@univ.tn,4eme,Python;ML,13.8,en
+Lina,Gharbi,lina.gharbi@univ.tn,4eme,React;UI,16.1,fr

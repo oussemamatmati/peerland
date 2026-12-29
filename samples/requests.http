@@ -1,0 +1,48 @@
+### Remplacer TOKEN par un JWT Keycloak (role TEACHER pour les imports / la liste)
+@host = http://localhost:8082
+@token = TOKEN
+
+### Creer un profil (201)
+POST {{host}}/api/profiles
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "firstname": "Sara", "lastname": "Ben Ali", "email": "sara@univ.tn", "level": "4eme" }
+
+### Lire un profil (200 / 404)
+GET {{host}}/api/profiles/1
+Authorization: Bearer {{token}}
+
+### Modifier un profil (200)
+PUT {{host}}/api/profiles/1
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "firstname": "Sara", "lastname": "Ben Ali", "email": "sara@univ.tn", "level": "5eme" }
+
+### Ajouter une reponse au questionnaire (201)
+POST {{host}}/api/profiles/1/answers
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "question": "skills", "value": "Java;Spring" }
+
+### Importer un CSV (202)
+POST {{host}}/api/imports
+Authorization: Bearer {{token}}
+Content-Type: multipart/form-data; boundary=B
+
+--B
+Content-Disposition: form-data; name="file"; filename="profiles.csv"
+Content-Type: text/csv
+
+< ./profiles.csv
+--B--
+
+### Statut de l'import (200)
+GET {{host}}/api/imports/1
+Authorization: Bearer {{token}}
+
+### Liste des profils (TEACHER)
+GET {{host}}/api/profiles
+Authorization: Bearer {{token}}
