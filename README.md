@@ -121,13 +121,7 @@ Sans clé, il répond avec des règles simples.
 | Prometheus | http://localhost:9090 | aucun |
 | E-mails de test (Mailpit) | http://localhost:8026 | aucun |
 
-Comptes de démonstration, pour un usage local seulement :
 
-| Rôle | E-mail | Mot de passe |
-|---|---|---|
-| Administrateur | admin@peerlearn.tn | admin123 |
-| Enseignant | teacher@peerlearn.tn | teacher123 |
-| Étudiant | student1@peerlearn.tn | student123 |
 
 ## Démonstration proposée
 
