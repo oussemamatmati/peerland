@@ -1,16 +1,51 @@
-# React + Vite
+# PeerLearn - Site web
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Le site de PeerLearn, écrit avec **React** et **Vite**.
+Il appelle toujours l'API Gateway, jamais un microservice directement.
 
-Currently, two official plugins are available:
+## Les pages
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Page | Dossier | Service utilisé |
+|---|---|---|
+| Accueil | `src/home` | plusieurs |
+| Connexion, inscription, mot de passe oublié | `src/auth` | MS1, Keycloak |
+| Cours | `src/courses` | MS3 |
+| Quiz | `src/quiz` | MS5 |
+| Tutorat | `src/tutoring` | MS4 |
+| Forum et chat | `src/forum` | MS7 |
+| Statistiques | `src/analytics` | MS6 |
+| Profil et tuteurs | `src/profiles` | MS2 |
+| Comptes (administrateur seulement) | `src/accounts` | MS1 |
+| Assistant IA | `src/assistant` | MS8 |
+| Notifications | `src/notifications` | MS9 |
 
-## React Compiler
+## Les fichiers importants
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+| Fichier | Rôle |
+|---|---|
+| `src/App.jsx` | Liste des pages et session de l'utilisateur |
+| `src/services/api.js` | Ajoute le jeton à chaque demande et traduit les erreurs |
+| `src/services/keycloakService.js` | Connexion par la page de Keycloak |
+| `src/common` | Petits éléments réutilisés partout |
+| `nginx.conf` | Dans Docker : envoie `/api` et `/ws` vers la gateway |
 
-## Expanding the ESLint configuration
+## Lancer
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Avec tout le projet : voir le [README principal](../README.md). Le site est sur http://localhost:5173.
+
+Pour développer, il faut Node.js 22 et un backend démarré. Le port 5173 doit être libre :
+arrêter d'abord le conteneur `peerlearn-frontend`.
+
+```bash
+npm ci
+npm run dev
+```
+
+## Vérifier
+
+```bash
+npm run lint    # cherche les erreurs dans le code
+npm run build   # construit le site
+```
+
+GitHub Actions lance aussi ces deux commandes (`.github/workflows/ci.yml`).
